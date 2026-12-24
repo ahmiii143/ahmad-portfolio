@@ -1,18 +1,4 @@
-import { supabase } from "../../lib/supabase";
-import PostCard from "../PostCard";
-import Logo from "../Logo";
-export const revalidate = 60;
-export const metadata = { title: "Blog", description: "Notes on DevOps, cloud, networking and JavaScript by Malik Ahmad." };
-export default async function Blog() {
-  const { data: posts } = await supabase.from("posts").select("slug,title,excerpt,content").eq("published", true).order("created_at", { ascending: false });
-  return (
-    <main className="wrap feed">
-      <div className="pub feed-head">
-        <Logo size={48} />
-        <div><h1>Malik's Notes</h1><p className="sub">DevOps, cloud, networking and JavaScript, explained simply.</p></div>
-      </div>
-      {!posts?.length && <p className="sub">No posts yet.</p>}
-      {posts?.map(p => <PostCard key={p.slug} post={p} />)}
-    </main>
-  );
-}
+import Link from "next/link";
+const posts=[{title:"When AWS US-East-1 Sneezes, the Internet Catches a Cold",description:"What the US-East-1 DynamoDB DNS failure taught DevOps and SRE teams about control-plane dependencies, retry storms and multi-region design.",slug:"when-aws-us-east-1-sneezes-the-internet-catches-a-cold",read:"2 min"},{title:"How Netflix Braces for Epic Premieres: The DevOps Story Behind Stranger Things Season 5",description:"How Netflix uses capacity planning, AWS microservices, its Open Connect CDN and real-time observability to survive a massive premiere traffic spike.",slug:"how-netflix-braces-for-epic-premieres-stranger-things-season-5",read:"4 min"},{title:"From “Oops, My Server is Shit” to “Cloud Kingdom Mastery”",description:"A junior DevOps engineer's journey from the default VPC apocalypse to a properly designed AWS network, with a full networking glossary.",slug:"from-oops-my-server-to-cloud-kingdom-mastery",read:"6 min"},{title:"Is On-Prem Really Safer Than Cloud During War? (Spoiler: It’s Not That Simple)",description:"Why single-region and on-prem setups are fragile during geopolitical crises, and what a multi-region architecture looks like.",slug:"is-on-prem-really-safer-than-cloud-during-war",read:"4 min"}];
+function Logo(){return <svg width="48" height="48" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#0A0B0F" stroke="rgba(255,255,255,.14)" strokeWidth="2"/><path d="M17 47L32 17l15 30M23 36h18" fill="none" stroke="#8B93FF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+export default function Blog(){return <><div className="sky"/><header className="nav"><div className="nav-in"><Link className="brand" href="/">malik.ahmad</Link><nav className="links"><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/#pipeline">Pipeline</a><Link href="/blog">Blog</Link><a href="/#contact">Contact</a></nav></div></header><main className="wrap feed"><div className="pub feed-head"><Logo/><div><h1>Malik's Notes</h1><p className="sub">DevOps, cloud, networking and JavaScript, explained simply.</p></div></div>{posts.map((p,i)=><div className="pc-wrap" key={p.slug}><div className="pc-head"><Logo/><b>Malik Ahmad</b><small>· {p.read} read</small></div><article className="pc"><div className="pc-cover" style={{background:"radial-gradient(60% 70% at 45% -10%, hsla("+(i*73+205)+",85%,60%,.5), transparent 70%),linear-gradient(160deg,#080a1a,#14103a)"}}/><div className="pc-shade"/><div className="pc-body"><div className="pc-pub">Malik's Notes</div><h2><Link href={"/blog/"+p.slug}>{p.title}</Link></h2><p className="pc-dek">{p.description}</p></div></article></div>)}</main></>}
