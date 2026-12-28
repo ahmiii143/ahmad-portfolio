@@ -14,16 +14,20 @@
 .sky:before{opacity:.28}
 .sky:after{content:none}
 .tech-wallpaper{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.tech-wallpaper img{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);object-fit:contain;opacity:.105;filter:grayscale(1);transform:translate(-50%,-50%);mix-blend-mode:screen}
+.tech-float{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);display:grid;place-items:center;color:#aeb8d7;opacity:.105;transform:translate(-50%,-50%);animation:logo-drift calc(17s + var(--i)*1.35s) ease-in-out infinite;animation-delay:calc(var(--i)*-1.1s);filter:drop-shadow(0 0 5px rgba(161,174,255,.12))}
+.tech-float:after{content:"";position:absolute;right:65%;top:48%;width:34px;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:0;transform:rotate(-24deg);transform-origin:right center;animation:logo-trail calc(17s + var(--i)*1.35s) ease-in-out infinite;animation-delay:calc(var(--i)*-1.1s)}
+.tech-float svg{width:100%;height:100%;fill:currentColor;overflow:visible}
+@keyframes logo-drift{0%,100%{transform:translate(-50%,-50%) translate(0,0) rotate(-3deg);opacity:.07}25%{transform:translate(-50%,-50%) translate(9px,-13px) rotate(2deg);opacity:.13}50%{transform:translate(-50%,-50%) translate(17px,-23px) rotate(4deg);opacity:.10}75%{transform:translate(-50%,-50%) translate(7px,-9px) rotate(-1deg);opacity:.12}}
+@keyframes logo-trail{0%,35%,100%{opacity:0;translate:0 0}44%{opacity:.35;translate:7px -4px}58%{opacity:0;translate:18px -10px}}
 .cinema-mark{position:absolute;width:46px;height:46px;fill:none;stroke:#aeb8d7;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.095}
 .cinema-mark.clapper{left:77%;top:45%;transform:translate(-50%,-50%) rotate(-9deg)}
 .cinema-mark.reel{left:17%;top:31%;transform:translate(-50%,-50%)}
 .nav,main,.chat-fab,.chat-panel{position:relative;z-index:1}
 .nav{position:sticky}
-@media(max-width:700px){.tech-wallpaper img{opacity:.075}.cinema-mark{opacity:.07}}
+@media(max-width:700px){.tech-float{opacity:.075}.cinema-mark{opacity:.07}}
 
 /* Occasional shooting stars, intentionally rare and low contrast. */
 .shooting-star{position:absolute;width:74px;height:1px;opacity:0;background:linear-gradient(90deg,transparent,rgba(220,226,255,.7),transparent);transform:rotate(-28deg);filter:drop-shadow(0 0 3px rgba(180,190,255,.25));animation:shoot 13s linear infinite}
 .star-one{top:18%;left:18%;animation-delay:2s}.star-two{top:58%;left:68%;animation-delay:7s}.star-three{top:82%;left:42%;animation-delay:10.5s}
 @keyframes shoot{0%,82%,100%{opacity:0;translate:0 0}84%{opacity:.45}92%{opacity:0;translate:130px 0}}
-@media(prefers-reduced-motion:reduce){.shooting-star,.cinema-mark{animation:none}}
+@media(prefers-reduced-motion:reduce){.shooting-star,.cinema-mark,.tech-float,.tech-float:after{animation:none}}
