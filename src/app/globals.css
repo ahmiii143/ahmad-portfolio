@@ -60,3 +60,10 @@
   border-bottom:1px solid rgba(255,255,255,.07);
 }
 .nav-in{position:relative;z-index:1;min-height:64px}
+
+/* Fixed, opaque header: keep page content below it while scrolling. */
+.nav{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:10000!important;isolation:isolate;background:rgba(5,6,10,.98)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+.nav-in{min-height:64px;}
+main{position:relative;z-index:1;padding-top:64px;}
+html{scroll-padding-top:84px;}
+@media(max-width:700px){main{padding-top:62px;}html{scroll-padding-top:76px;}}
