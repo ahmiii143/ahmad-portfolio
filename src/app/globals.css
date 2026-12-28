@@ -35,16 +35,9 @@
 
 /* Friendly spider-hero mascot that travels across the release stages. */
 .pipeline-scene{position:relative;padding-top:54px}
-.pipeline-hero-track{position:absolute;left:0;right:0;top:0;height:50px;pointer-events:none;z-index:3}
-.pipeline-hero{position:absolute;top:0;width:42px;height:50px;transform:translateX(-50%);transition:left .62s cubic-bezier(.2,.8,.25,1);display:grid;place-items:center;filter:drop-shadow(0 3px 8px rgba(139,147,255,.28))}
-.pipeline-hero svg{width:38px;height:48px;overflow:visible}
-.pipeline-hero .hero-web{position:absolute;left:50%;bottom:100%;height:16px;width:1px;background:linear-gradient(to top,rgba(220,226,255,.8),transparent);transform:translateX(-50%)}
-.pipeline-hero.jump{animation:hero-hop .62s ease-in-out}
-.pipeline-hero.swing{animation:hero-swing 1.8s ease-in-out infinite;transform-origin:50% -20px}
 @keyframes hero-hop{0%{translate:0 0}35%{translate:0 -19px}70%{translate:0 -8px}100%{translate:0 0}}
 @keyframes hero-swing{0%,100%{rotate:-17deg;translate:0 0}25%{rotate:22deg;translate:13px -8px}50%{rotate:-8deg;translate:24px 0}75%{rotate:25deg;translate:10px -5px}}
-@media(prefers-reduced-motion:reduce){.pipeline-hero,.pipeline-hero.jump,.pipeline-hero.swing{animation:none;transition:none}}
-@media(max-width:700px){.pipeline-scene{padding-top:48px}.pipeline-hero{width:34px}.pipeline-hero svg{width:32px;height:42px}}
+}
 
 
 /* Keep the chat launcher fixed to the viewport; don't let the wallpaper stacking rule override it. */
@@ -53,9 +46,3 @@
 @media(max-width:700px){.chat-fab{right:16px;bottom:16px}.chat-panel{right:16px;bottom:76px}}
 
 
-/* Uploaded transparent Spider-Man image used by the pipeline mascot. */
-.pipeline-hero{width:54px;height:62px;top:-5px;filter:drop-shadow(0 4px 10px rgba(105,132,255,.3))}
-.pipeline-spider-image{display:block;width:54px;height:62px;object-fit:contain;overflow:visible}
-.pipeline-hero.jump{animation:hero-hop .62s ease-in-out}
-.pipeline-hero.swing{animation:hero-swing 1.8s ease-in-out infinite;transform-origin:50% -18px}
-@media(max-width:700px){.pipeline-hero{width:44px;height:52px}.pipeline-spider-image{width:44px;height:52px}}
