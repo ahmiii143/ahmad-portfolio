@@ -21,3 +21,9 @@
 .nav,main,.chat-fab,.chat-panel{position:relative;z-index:1}
 .nav{position:sticky}
 @media(max-width:700px){.tech-wallpaper img{opacity:.075}.cinema-mark{opacity:.07}}
+
+/* Occasional shooting stars, intentionally rare and low contrast. */
+.shooting-star{position:absolute;width:74px;height:1px;opacity:0;background:linear-gradient(90deg,transparent,rgba(220,226,255,.7),transparent);transform:rotate(-28deg);filter:drop-shadow(0 0 3px rgba(180,190,255,.25));animation:shoot 13s linear infinite}
+.star-one{top:18%;left:18%;animation-delay:2s}.star-two{top:58%;left:68%;animation-delay:7s}.star-three{top:82%;left:42%;animation-delay:10.5s}
+@keyframes shoot{0%,82%,100%{opacity:0;translate:0 0}84%{opacity:.45}92%{opacity:0;translate:130px 0}}
+@media(prefers-reduced-motion:reduce){.shooting-star,.cinema-mark{animation:none}}
