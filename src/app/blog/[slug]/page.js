@@ -310,7 +310,7 @@ body:[
 ["h2","Final Thoughts"],
 ["p","You do not need to memorize every command. Learn how to find the right documentation, inspect what the system is doing and make changes deliberately. Understand the filesystem, permissions, processes, services, logs, storage and network tools. Practice in a disposable lab before experimenting on production."],
 ["quote","In Windows, you might reboot. In Linux, you can often read the logs first—and save yourself the reboot."]
-]}
+]}}
 ;
 export function generateStaticParams(){return Object.keys(articles).map(slug=>({slug}));}
 export async function generateMetadata({params}){const{slug}=await params;const a=articles[slug];return{title:a?.title||"Malik's Notes",description:a?.description||"DevOps notes by Malik Ahmad."}}
