@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {spendRequest} from "../../../lib/aiBudget";
 
 export const runtime = "nodejs";
 
@@ -44,6 +45,9 @@ export async function POST(request) {
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return NextResponse.json({error: "Please send a message to continue."}, {status: 400});
     }
+
+    const blocked = spendRequest(request);
+    if (blocked) return NextResponse.json({error: blocked}, {status: 429});
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
