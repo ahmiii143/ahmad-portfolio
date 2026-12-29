@@ -2,31 +2,96 @@ import {NextResponse} from "next/server";
 
 export const runtime = "nodejs";
 
-const answers = [
-  {match:/\b(hello|hi|hey|good morning|good afternoon)\b/i, reply:"Hey! Thanks for stopping by. I can tell you about Malik's DevOps experience, cloud and automation skills, projects, or how to contact him."},
-  {match:/\b(skill|stack|technology|tech stack|tools)\b/i, reply:"Malik works with AWS and GCP, Linux, Docker, Ansible, Bash, Jenkins, GitLab CI/CD, ELK Stack, Kafka, and the MERN stack (MongoDB, Express, React and Node.js)."},
-  {match:/\b(experience|work|career|job|company|sandyapps|nurbs)\b/i, reply:"Malik is a DevOps Engineer at sandyApps (February 2024–present). He previously worked as a Software Engineer at Nurbs.io. His work includes cloud infrastructure, CI/CD, deployment automation and observability."},
-  {match:/\b(ansible|automation|deployment)\b/i, reply:"Malik has built Ansible-based deployment automation and infrastructure workflows. At sandyApps, this work improved deployment efficiency by 80%."},
-  {match:/\b(aws|gcp|cloud|infrastructure|server|kubernetes|docker)\b/i, reply:"Malik's cloud and infrastructure experience includes AWS, GCP, EC2, S3, Lambda, CloudFormation, Linux and Docker, along with infrastructure automation and deployment workflows."},
-  {match:/\b(jenkins|pipeline|ci.?cd|gitlab)\b/i, reply:"Malik works with Jenkins and GitLab CI/CD to build automated delivery pipelines, supported by Bash scripting, Ansible and Docker."},
-  {match:/\b(education|degree|university|study)\b/i, reply:"Malik has a Bachelor's degree in Computer Science from The Islamia University of Bahawalpur."},
-  {match:/\b(contact|email|hire|work together|linkedin|reach)\b/i, reply:"You can reach Malik at ahmii722@gmail.com, connect on LinkedIn at linkedin.com/in/malik-ahmad-/, or read his writing at medium.com/@ahmii722."},
-  {match:/\b(blog|article|writing|medium)\b/i, reply:"Malik writes about DevOps, cloud infrastructure and production engineering. You can find his articles at medium.com/@ahmii722 or browse the blog on this portfolio."}
-];
+const SYSTEM_INSTRUCTION = `You are the portfolio assistant for Malik Ahmad, a DevOps and Cloud Engineer. Answer questions about Malik using only the facts in this profile. Be friendly, concise, accurate, and professional. Do not invent employers, certifications, projects, dates, metrics, or skills. If you do not know something, say so and suggest contacting Malik at ahmii722@gmail.com.
+
+PROFILE:
+- Malik Ahmad is a DevOps Engineer at sandyApps (February 2024–present).
+- Previously worked as a Software Engineer at Nurbs.io.
+- At sandyApps, he works on cloud infrastructure on GCP, Ansible automation, Jenkins CI/CD, ELK logging/monitoring, and Bash scripting.
+- His Ansible automation improved deployment efficiency by 80%.
+- Skills include AWS, GCP, EC2, S3, Lambda, CloudFormation, Linux, Docker, Ansible, Bash, Jenkins, GitLab CI/CD, ELK Stack, Kafka, MongoDB, Express, React, and Node.js.
+- Education: Bachelor's degree in Computer Science from The Islamia University of Bahawalpur.
+- Contact: ahmii722@gmail.com
+- LinkedIn: https://www.linkedin.com/in/malik-ahmad-/
+- Medium: https://medium.com/@ahmii722
+
+Keep answers focused on Malik's professional profile. If asked unrelated questions, politely redirect to the portfolio, his experience, skills, or contact details.`;
 
 export async function POST(request) {
   try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        {error: "The portfolio assistant is not configured yet. Please try again later."},
+        {status: 503}
+      );
+    }
+
     const {messages = []} = await request.json();
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > 10) {
-      return NextResponse.json({error:"Please send a message to continue."},{status:400});
+      return NextResponse.json({error: "Please send a message to continue."}, {status: 400});
     }
-    const last = messages[messages.length - 1];
-    const question = String(last?.content || "").trim().slice(0,1000);
-    if (!question) return NextResponse.json({error:"Your message is empty."},{status:400});
-    const match = answers.find(item => item.match.test(question));
-    const reply = match?.reply || "I can help with questions about Malik's experience, skills, cloud platforms, CI/CD, Ansible automation, education or contact details. For anything more specific, email Malik at ahmii722@gmail.com.";
+
+    const contents = messages
+      .filter(message => message && ["user", "assistant"].includes(message.role))
+      .slice(-8)
+      .map(message => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{text: String(message.content || "").trim().slice(0, 1000)}]
+      }))
+      .filter(message => message.parts[0].text);
+
+    if (!contents.length || contents[contents.length - 1].role !== "user") {
+      return NextResponse.json({error: "Please send a message to continue."}, {status: 400});
+    }
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: {parts: [{text: SYSTEM_INSTRUCTION}]},
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 500
+          }
+        }),
+        signal: AbortSignal.timeout(20000)
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      console.error("Gemini API request failed:", data?.error?.message || response.status);
+      return NextResponse.json(
+        {error: "The assistant couldn't generate a response right now. Please try again."},
+        {status: 502}
+      );
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return NextResponse.json(
+        {error: "Gemini returned an empty response. Please try again."},
+        {status: 502}
+      );
+    }
+
     return NextResponse.json({reply});
-  } catch {
-    return NextResponse.json({error:"Something went wrong. Please try again."},{status:500});
+  } catch (error) {
+    console.error("Portfolio assistant error:", error?.message || error);
+    return NextResponse.json(
+      {error: "Something went wrong while contacting the assistant. Please try again."},
+      {status: 500}
+    );
   }
 }
