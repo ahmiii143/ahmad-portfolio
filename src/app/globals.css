@@ -141,36 +141,36 @@ html{scroll-padding-top:84px;}
 @media(max-width:700px){.tech-float{min-height:34px;padding:7px 8px;gap:6px;opacity:.12}.tech-float svg{width:16px;height:16px}.tech-float i{font-size:8px}}
 
 
-/* Make the actual technology logos the visual focus of the floating wallpaper. */
+/* Smaller branded marks: keep the animated wallpaper subtle and airy. */
 .tech-wallpaper{inset:64px 0 0;z-index:0;overflow:hidden}
 .tech-float{
-  min-width:unset;height:auto;min-height:54px;padding:11px 13px;
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  border-radius:15px;border:1px solid color-mix(in srgb,var(--brand-color,#aeb8d7) 34%,transparent);
-  background:linear-gradient(145deg,rgba(25,30,51,.76),rgba(13,17,31,.62));
-  backdrop-filter:blur(7px);color:#e0e5f5;
-  box-shadow:0 8px 28px rgba(0,0,0,.18),0 0 22px color-mix(in srgb,var(--brand-color,#aeb8d7) 10%,transparent),inset 0 1px rgba(255,255,255,.07);
-  opacity:.34;will-change:transform; 
+  min-width:unset;height:auto;min-height:42px;padding:8px 10px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:12px;border:1px solid color-mix(in srgb,var(--brand-color,#aeb8d7) 30%,transparent);
+  background:linear-gradient(145deg,rgba(25,30,51,.68),rgba(13,17,31,.54));
+  backdrop-filter:blur(6px);color:#e0e5f5;
+  box-shadow:0 6px 20px rgba(0,0,0,.15),0 0 16px color-mix(in srgb,var(--brand-color,#aeb8d7) 8%,transparent),inset 0 1px rgba(255,255,255,.06);
+  opacity:.3;will-change:transform;
 }
 .tech-float svg{
-  display:block;width:27px;height:27px;flex:none;fill:var(--brand-color,#c5cce3);
-  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--brand-color,#aeb8d7) 45%,transparent));
+  display:block;width:20px;height:20px;flex:none;fill:var(--brand-color,#c5cce3);
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--brand-color,#aeb8d7) 40%,transparent));
 }
-.tech-float i{font:650 10px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.035em;white-space:nowrap;color:#e0e5f5}
-.tech-float:before{inset:-7px;border-radius:18px;border-color:color-mix(in srgb,var(--brand-color,#aeb8d7) 25%,transparent)}
+.tech-float i{font:650 9px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.025em;white-space:nowrap;color:#e0e5f5}
+.tech-float:before{inset:-5px;border-radius:14px;border-color:color-mix(in srgb,var(--brand-color,#aeb8d7) 22%,transparent)}
 @keyframes tech-float-drift{
-  0%,100%{transform:translate(-50%,-50%) translate3d(0,0,0) rotate(-5deg);opacity:.2}
-  25%{transform:translate(-50%,-50%) translate3d(22px,-27px,0) rotate(4deg);opacity:.4}
-  50%{transform:translate(-50%,-50%) translate3d(-15px,-46px,0) rotate(6deg);opacity:.29}
-  75%{transform:translate(-50%,-50%) translate3d(-25px,-9px,0) rotate(-3deg);opacity:.38}
+  0%,100%{transform:translate(-50%,-50%) translate3d(0,0,0) rotate(-5deg);opacity:.18}
+  25%{transform:translate(-50%,-50%) translate3d(18px,-22px,0) rotate(4deg);opacity:.34}
+  50%{transform:translate(-50%,-50%) translate3d(-12px,-36px,0) rotate(6deg);opacity:.25}
+  75%{transform:translate(-50%,-50%) translate3d(-20px,-8px,0) rotate(-3deg);opacity:.32}
 }
 @keyframes tech-halo{
-  0%,100%{opacity:.05;transform:scale(.92)}
-  45%{opacity:.8;transform:scale(1.12)}
+  0%,100%{opacity:.04;transform:scale(.92)}
+  45%{opacity:.65;transform:scale(1.08)}
 }
 @media(max-width:700px){
-  .tech-float{min-height:40px;padding:8px 9px;gap:7px;opacity:.22}
-  .tech-float svg{width:20px;height:20px}
+  .tech-float{min-height:34px;padding:7px 8px;gap:6px;opacity:.2}
+  .tech-float svg{width:17px;height:17px}
   .tech-float i{font-size:8px}
 }
-@media(prefers-reduced-motion:reduce){.tech-float,.tech-float:before{animation:none!important;opacity:.25}}
+@media(prefers-reduced-motion:reduce){.tech-float,.tech-float:before{animation:none!important;opacity:.22}}
