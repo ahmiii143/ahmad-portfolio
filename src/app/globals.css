@@ -130,3 +130,12 @@ html{scroll-padding-top:84px;}
 .tech-cloud{border-radius:18px 18px 9px 9px}.tech-pipeline,.tech-flow{border-radius:999px}.tech-wheel{border-radius:50%}
 @media(max-width:700px){.chat-panel{right:12px;bottom:76px;width:calc(100vw - 24px);max-height:min(72vh,620px)}.chat-messages{max-height:30vh}.chat-fab{right:14px;bottom:14px}.tech-float{opacity:.11;transform:translate(-50%,-50%) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.chat-fab,.chat-panel,.chat-line,.chat-bubble.typing i,.tech-float,.tech-float:before{animation:none!important;transition:none!important}}
+
+
+/* Branded floating technology marks */
+.tech-float{min-width:unset;height:auto;min-height:42px;padding:9px 11px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid rgba(166,176,220,.2);background:linear-gradient(145deg,rgba(23,28,48,.48),rgba(15,18,32,.24));backdrop-filter:blur(5px);color:#c5cce3;opacity:.17;box-shadow:0 5px 22px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.035);transition:opacity .3s}
+.tech-float svg{width:21px;height:21px;flex:none;fill:var(--brand-color,#aeb8d7);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--brand-color,#aeb8d7) 30%,transparent))}
+.tech-float i{font-style:normal;font:600 9px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.045em;white-space:nowrap;color:#d3d8e9}
+.tech-float:before{inset:-6px;border-radius:15px;border-color:rgba(166,176,220,.17)}
+@keyframes tech-float-drift{0%,100%{transform:translate(-50%,-50%) translate3d(0,0,0) rotate(-4deg);opacity:.1}25%{transform:translate(-50%,-50%) translate3d(19px,-25px,0) rotate(3deg);opacity:.23}50%{transform:translate(-50%,-50%) translate3d(-13px,-42px,0) rotate(5deg);opacity:.16}75%{transform:translate(-50%,-50%) translate3d(-22px,-8px,0) rotate(-2deg);opacity:.22}}
+@media(max-width:700px){.tech-float{min-height:34px;padding:7px 8px;gap:6px;opacity:.12}.tech-float svg{width:16px;height:16px}.tech-float i{font-size:8px}}
