@@ -257,3 +257,34 @@ html{scroll-padding-top:84px;}
   .prose pre.code-block{padding:15px 14px;margin:1.2em 0;border-radius:10px}
   .prose pre.code-block code{font-size:.8rem}
 }
+
+
+/* Keep article headers clear of the fixed site navigation. */
+main.article{
+  padding-top:calc(64px + clamp(34px,6vw,64px))!important;
+}
+@media(max-width:700px){
+  main.article{padding-top:calc(62px + 30px)!important}
+}
+
+/* Give the chapter hand-off a deliberate, aligned ending. */
+.prose>h2:nth-last-child(2){
+  margin:3.2em 0 .85em;
+  padding:24px 26px 0;
+  border:1px solid rgba(139,147,255,.17);
+  border-bottom:0;
+  border-radius:14px 14px 0 0;
+  background:linear-gradient(145deg,rgba(139,147,255,.085),rgba(139,147,255,.025));
+}
+.prose>h2:nth-last-child(2)+p{
+  margin:0 0 2em;
+  padding:8px 26px 24px;
+  border:1px solid rgba(139,147,255,.17);
+  border-top:0;
+  border-radius:0 0 14px 14px;
+  background:linear-gradient(145deg,rgba(139,147,255,.025),rgba(139,147,255,.06));
+}
+@media(max-width:700px){
+  .prose>h2:nth-last-child(2){padding:19px 17px 0;margin-top:2.5em}
+  .prose>h2:nth-last-child(2)+p{padding:8px 17px 19px}
+}
