@@ -1,39 +1,63 @@
 const INK = "#0A0B0F";
-const eyes = (y, l = 25, r = 39, size = 3.4) => <g className="crew-eyes" fill={INK}><circle cx={l} cy={y} r={size}/><circle cx={r} cy={y} r={size}/></g>;
 
 const BODIES = {
-  // Square builder in a hard hat, carrying a hammer
-  forge: c => <>
-    <rect x="13" y="20" width="38" height="33" rx="7" fill={c}/>
-    <path d="M12 22c0-11 8-16 20-16s20 5 20 16z" fill="#FFF0D6"/><rect x="8" y="20" width="48" height="5" rx="2.5" fill="#FFF0D6"/>
-    {eyes(34)}<path d="M26 44h12" stroke={INK} strokeWidth="3" strokeLinecap="round"/>
-    <g className="crew-tool"><path d="M55 50V34" stroke="#C99B6A" strokeWidth="3.5" strokeLinecap="round"/><rect x="48" y="29" width="14" height="8" rx="2" fill="#B9BECC"/></g>
+  // Dusty: a boxy little compactor on treads, with big binocular eyes
+  build: c => <>
+    <g fill="#3A3F4C"><rect x="5" y="40" width="15" height="21" rx="6"/><rect x="44" y="40" width="15" height="21" rx="6"/></g>
+    <g stroke="#8A90A0" strokeWidth="9" strokeDasharray="2 3"><path className="crew-tread" d="M12.500 43v16"/><path className="crew-tread" d="M51.500 43v16"/></g>
+    <g className="crew-torso">
+      <rect x="14" y="28" width="36" height="27" rx="4" fill={c}/>
+      <path d="M14 38h36" stroke="#A97A22" strokeWidth="2"/><path d="M20 44h14M20 49h14" stroke="#A97A22" strokeWidth="2.400" strokeLinecap="round"/><circle cx="43" cy="46.500" r="3" fill="#E2574C"/>
+      <g className="crew-peek">
+        <path d="M32 29v-9" stroke="#7D8392" strokeWidth="5"/>
+        <g fill="#B4BAC8"><ellipse cx="21.500" cy="14" rx="11" ry="9" transform="rotate(14)"/><ellipse cx="42.500" cy="14" rx="11" ry="9" transform="rotate(-14)"/></g>
+        <g className="crew-eyes"><circle cx="22.500" cy="14.500" r="6" fill={INK}/><circle cx="41.500" cy="14.500" r="6" fill={INK}/><circle cx="24.500" cy="12.500" r="1.900" fill="#fff"/><circle cx="43.500" cy="12.500" r="1.900" fill="#fff"/></g>
+      </g>
+    </g>
   </>,
-  // Round medic with a plaster and a cross
-  patch: c => <>
-    <circle cx="32" cy="32" r="22" fill={c}/>
-    <g transform="rotate(-24 43 16)"><rect x="33" y="12" width="20" height="8" rx="4" fill="#F6DCC4"/><rect x="40" y="13.500" width="6" height="5" fill="#E0B896"/></g>
-    {eyes(31, 24, 38)}<path d="M26 39q5 5 10 0" fill="none" stroke={INK} strokeWidth="2.600" strokeLinecap="round"/>
-    <path d="M32 44v7M28.500 47.500h7" stroke="#fff" strokeWidth="3" strokeLinecap="round"/>
+  // Orbit: a hovering lab helper with a wide dome head and a screen for a face
+  debug: c => <>
+    <ellipse className="crew-glow" cx="32" cy="59.500" rx="11" ry="2.500" fill={c}/>
+    <g className="crew-hover">
+      <path d="M21 38h22l-5 15q-6 4-12 0z" fill="#C9D3E4"/><circle cx="32" cy="46" r="3.400" fill={c}/>
+      <path d="M20 41l-8 6M44 41l8 6" stroke="#8E9AB3" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M46 12l5-8" stroke="#8E9AB3" strokeWidth="2.500"/><circle className="crew-glow" cx="51.500" cy="4" r="3" fill="#FFD166"/>
+      <g fill={c}><rect x="3" y="18" width="8" height="14" rx="4"/><rect x="53" y="18" width="8" height="14" rx="4"/></g>
+      <path d="M7 29C7 15 17 7 32 7s25 8 25 22c0 7-5 11-12 11H19C12 40 7 36 7 29z" fill="#F1F5FB"/>
+      <rect x="13" y="17" width="38" height="18" rx="9" fill="#16203A"/>
+      <g className="crew-eyes" fill={c}><rect x="21" y="20.500" width="6" height="8.500" rx="3"/><rect x="37" y="20.500" width="6" height="8.500" rx="3"/></g>
+      <path d="M29 30.500q3 2.200 6 0" fill="none" stroke={c} strokeWidth="1.800" strokeLinecap="round"/>
+    </g>
   </>,
-  // Hooded inspector with one scanning eye
-  vex: c => <>
-    <path d="M32 4C45 13 52 28 52 53H12C12 28 19 13 32 4z" fill={c}/>
-    <path d="M32 17c9 5 13 11 13 20 0 6-6 9-13 9s-13-3-13-9c0-9 4-15 13-20z" fill={INK}/>
-    <g className="crew-scan"><ellipse cx="32" cy="34" rx="6" ry="4.500" fill="#fff"/><circle cx="32" cy="34" r="2.400" fill={c}/></g>
+  // Krom: an armoured steel head with a furnace behind the eyes
+  secure: c => <>
+    <path className="crew-glow" d="M26 54h12l-6 9z" fill={c}/>
+    <g className="crew-hover">
+      <path d="M8 45l12-6h24l12 6-6 10H14z" fill="#59606F"/><path d="M8 45l12-6 4 16H14zM56 45l-12-6-4 16h10z" fill="#777F90"/><circle className="crew-glow" cx="32" cy="49" r="3.500" fill={c}/>
+      <path d="M11 9l8 7-3 8zM53 9l-8 7 3 8z" fill="#8D95A6"/>
+      <path d="M32 3l14 8 3 15-6 13-11 5-11-5-6-13 3-15z" fill="#B3BAC8"/><path d="M32 3l14 8 3 15-6 13-11 5z" fill="#8D95A6"/>
+      <path d="M32 3l4 14-4 5-4-5z" fill="#DDE2EB"/>
+      <path d="M17.500 19L30 25l-3 4.500-8-2zM46.500 19L34 25l3 4.500 8-2z" fill={INK}/>
+      <g className="crew-eyes" fill={c}><path d="M19.500 21.500l8.500 4-1.500 2.200-6-1.400zM44.500 21.500l-8.500 4 1.500 2.200 6-1.400z"/></g>
+      <path d="M24 34.500l5 2h6l5-2-3.500 5.500h-9z" fill={INK}/><path className="crew-glow" d="M27.500 38h9" stroke={c} strokeWidth="1.500" strokeDasharray="1.500 1"/>
+    </g>
   </>,
-  // Small capsule with a propeller and a scarf
-  scout: c => <>
-    <path d="M32 16V7" stroke="#D5EBFF" strokeWidth="3"/><rect className="crew-prop" x="19" y="4" width="26" height="4.500" rx="2.200" fill="#D5EBFF"/>
-    <rect x="16" y="15" width="32" height="38" rx="16" fill={c}/>
-    <rect x="20" y="22" width="24" height="15" rx="7.500" fill="#EAF6FF"/>{eyes(29.500, 27, 37, 3)}
-    <path d="M17 42h30" stroke="#FF8A5C" strokeWidth="5" strokeLinecap="round"/><path className="crew-scarf" d="M18 42L6 47l3-8z" fill="#FF8A5C"/>
+  // Tilly Tock: a twin-bell alarm clock who can't stand still
+  guide: c => <>
+    <g stroke={INK} strokeWidth="6" strokeLinecap="round"><path className="crew-leg" d="M25 50v9"/><path className="crew-leg crew-leg-b" d="M39 50v9"/></g>
+    <g stroke="#FFE3C7" strokeWidth="3.500" strokeLinecap="round"><path className="crew-leg" d="M25 50v10"/><path className="crew-leg crew-leg-b" d="M39 50v10"/></g>
+    <g className="crew-torso">
+      <path d="M12 34L4 28M52 34l7 5" stroke="#FFE3C7" strokeWidth="3.500" strokeLinecap="round"/>
+      <g className="crew-bells"><path d="M32 9V4" stroke="#C9CEDA" strokeWidth="3"/><path d="M12 16A9 9 0 0 1 27 7zM52 16A9 9 0 0 0 37 7z" fill="#E4B23C"/></g>
+      <circle cx="32" cy="30" r="22" fill={c}/><circle cx="32" cy="30" r="17" fill="#FFF6E6"/>
+      <path d="M32 15v3M47 30h-3M32 45v-3M17 30h3" stroke="#C98A55" strokeWidth="2" strokeLinecap="round"/>
+      <path className="crew-hand" d="M32 30V19" stroke="#E9B98E" strokeWidth="2.500" strokeLinecap="round"/>
+      <g className="crew-eyes"><ellipse cx="26" cy="28" rx="3" ry="4.200" fill={INK}/><ellipse cx="38" cy="28" rx="3" ry="4.200" fill={INK}/><circle cx="27" cy="26.500" r="1.100" fill="#fff"/><circle cx="39" cy="26.500" r="1.100" fill="#fff"/></g>
+      <path d="M26 35q6 6 12 0z" fill="#B8433A"/><g fill="#FFB8A0"><circle cx="21.500" cy="34" r="2"/><circle cx="42.500" cy="34" r="2"/></g>
+    </g>
   </>
 };
 
 export default function BotArt({bot, size = 48}) {
-  return <svg className="crew-art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <g stroke={bot.color} strokeWidth="6" strokeLinecap="round"><path className="crew-leg" d="M25 52v9"/><path className="crew-leg crew-leg-b" d="M39 52v9"/></g>
-    <g className="crew-torso">{BODIES[bot.id](bot.color)}</g>
-  </svg>;
+  return <svg className="crew-art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">{BODIES[bot.id](bot.color)}</svg>;
 }

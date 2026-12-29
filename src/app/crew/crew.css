@@ -8,15 +8,21 @@
 .crew-bot[data-mode="walk"] .crew-leg{transform-origin:top;animation:crew-step .36s ease-in-out infinite alternate}
 .crew-bot[data-mode="walk"] .crew-leg-b{animation-direction:alternate-reverse}
 .crew-bot[data-mode="walk"] .crew-torso{animation:crew-bob .36s ease-in-out infinite alternate}
-.crew-bot[data-mode="hop"] .crew-prop,.crew-bot[data-mode="walk"] .crew-prop{animation:crew-spin .22s linear infinite}
-.crew-bot[data-mode="idle"] .crew-tool{transform-origin:bottom;animation:crew-hammer 2.8s ease-in infinite}
-.crew-scan{animation:crew-scan 3.4s ease-in-out infinite}
+.crew-bot[data-mode="walk"] .crew-tread{animation:crew-tread .4s linear infinite}
+.crew-hover{animation:crew-hover 2.2s ease-in-out infinite alternate}
+.crew-bot[data-mode="idle"] .crew-peek{animation:crew-peek 5s ease-in-out infinite}
+.crew-art .crew-hand{transform-box:view-box;transform-origin:32px 30px;animation:crew-hand 8s linear infinite}
+.crew-glow{animation:crew-glow 2.6s ease-in-out infinite}
+.crew-bot[data-mode="hop"] .crew-bells,.crew-bot:hover .crew-bells{animation:crew-ring .12s linear infinite alternate}
 @keyframes crew-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes crew-step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
 @keyframes crew-bob{to{transform:translateY(-2px)}}
-@keyframes crew-spin{50%{transform:scaleX(.15)}}
-@keyframes crew-hammer{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-28deg)}86%{transform:rotate(14deg)}}
-@keyframes crew-scan{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes crew-tread{to{stroke-dashoffset:-5}}
+@keyframes crew-hover{to{transform:translateY(-3px)}}
+@keyframes crew-peek{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-9deg)}}
+@keyframes crew-hand{to{transform:rotate(360deg)}}
+@keyframes crew-glow{50%{opacity:.55}}
+@keyframes crew-ring{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .crew-say{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:210px;padding:6px 11px;border-radius:10px;background:var(--bot);color:#0A0B0F;font:500 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .18s}
 .crew-bot[data-side="left"] .crew-say{left:0;transform:none}.crew-bot[data-side="right"] .crew-say{left:auto;right:0;transform:none}
 .crew-say.on,.crew-bot:hover .crew-say,.crew-bot:focus-visible .crew-say{opacity:1}

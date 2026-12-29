@@ -92,7 +92,7 @@ export default function Crew() {
   const [hidden, setHidden] = useState(true); // stays hidden until the saved choice is read
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(null);
-  const [recent, setRecent] = useState("forge");
+  const [recent, setRecent] = useState("build");
   const [chats, setChats] = useState({});
   const [say, setSay] = useState(null);
   const held = useRef(new Set());
@@ -133,8 +133,8 @@ export default function Crew() {
   function go(path) {
     router.push(path);
     if (window.innerWidth <= 700) close();
-    held.current.delete("scout");
-    summon("scout");
+    held.current.delete("guide");
+    summon("guide");
   }
   const update = (id, change) => setChats(all => {
     const chat = all[id] || emptyChat;

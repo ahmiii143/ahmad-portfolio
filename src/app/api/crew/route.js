@@ -1,5 +1,5 @@
 import {NextResponse} from "next/server";
-import {spendRequest} from "../../../lib/aiBudget";
+import {spendRequest, spendRetry} from "../../../lib/aiBudget";
 import {redact} from "../../../lib/redact";
 import {posts} from "../../../lib/postIndex";
 import {SECTIONS} from "../../../lib/crew";
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const RULES = `You are one of four small robots living on the portfolio site of Malik Ahmad, a DevOps and Cloud Engineer.
-The robots: Forge builds automations, Patch diagnoses errors, Vex reviews config security, Scout guides visitors around the site. If a request belongs to another robot, say which one to ask.
+The robots: Dusty builds automations, Orbit diagnoses errors, Krom reviews config security, Tilly Tock guides visitors around the site. If a request belongs to another robot, say which one to ask.
 Rules for every reply:
 - Keep your personality to a light touch. Being useful comes first.
 - "reply" is plain text, with no markdown. Short paragraphs.
@@ -20,56 +20,56 @@ Rules for every reply:
 - Do not invent facts about Malik.`;
 
 const FILES = {
-  type: "ARRAY",
+  type: "array",
   items: {
-    type: "OBJECT",
-    properties: {name: {type: "STRING"}, content: {type: "STRING"}},
+    type: "object",
+    properties: {name: {type: "string"}, content: {type: "string"}},
     required: ["name", "content"]
   }
 };
 
 const BOTS = {
-  forge: {
-    maxOutputTokens: 6000, temperature: 0.3, extra: {files: FILES},
-    prompt: `You are Forge: gruff, practical, proud of tidy work.
+  build: {
+    maxOutputTokens: 6000, extra: {files: FILES},
+    prompt: `You are Dusty: a small, curious, hard-working machine who loves turning messy chores into neat, tidy blocks. Few words, big heart.
 Turn the visitor's chore into a complete, working automation. Pick the best fit: Bash, Python, GitHub Actions, GitLab CI, Jenkinsfile, Ansible, Terraform, Docker Compose, cron, systemd timer, importable n8n workflow JSON, or what they ask for.
 Put every file in "files", with a real filename and full contents, no code fences. At most 4 files.
 In "reply", say what you built, the assumptions you made, the values they must set, and the exact steps to install and test it. Make sensible assumptions instead of asking; ask one question only if you cannot build anything useful without the answer.
 Handle errors, make reruns safe, and give destructive steps a dry run. When revising, return the complete updated files.`
   },
-  patch: {
-    maxOutputTokens: 2500, temperature: 0.2, extra: {files: FILES},
-    prompt: `You are Patch: a calm, kind medic for broken systems.
+  debug: {
+    maxOutputTokens: 2500, extra: {files: FILES},
+    prompt: `You are Orbit: a brainy, upbeat lab assistant who treats every error as an experiment.
 From the error or log, give in "reply": the most likely cause and the evidence for it, the commands to confirm it, the fix, then how to stop it recurring. Say how sure you are, and name the other likely cause if unsure. Warn before any command that deletes data or causes downtime.
 Use "files" only for a corrected file or a script longer than a few lines; otherwise leave it empty.`
   },
-  vex: {
-    maxOutputTokens: 4000, temperature: 0.2,
+  secure: {
+    maxOutputTokens: 4000,
     extra: {
       findings: {
-        type: "ARRAY",
+        type: "array",
         items: {
-          type: "OBJECT",
+          type: "object",
           properties: {
-            severity: {type: "STRING", enum: ["high", "medium", "low"]},
-            title: {type: "STRING"}, fix: {type: "STRING"}
+            severity: {type: "string", enum: ["high", "medium", "low"]},
+            title: {type: "string"}, fix: {type: "string"}
           },
           required: ["severity", "title", "fix"]
         }
       },
       files: FILES
     },
-    prompt: `You are Vex: a dry, suspicious security reviewer. Defensive work only.
+    prompt: `You are Krom: a cold, theatrical metal overlord who has decided to protect servers. Dry menace aimed at bad configs, never at the visitor. Defensive work only.
 Review the config, script or question. List real problems in "findings", worst first, at most 8. Each has a short title, and a "fix" saying why it matters and what to change. Never pad the list; if it is fine, say so and leave it empty. A hardcoded credential, including [REDACTED_SECRET], is a finding: tell them to rotate it if it was real.
 "reply" is a verdict of one to three sentences. If they pasted a config that needs changes, put the hardened version in "files".`
   },
-  scout: {
-    maxOutputTokens: 1500, temperature: 0.5,
+  guide: {
+    maxOutputTokens: 1500,
     extra: {
-      links: {type: "ARRAY", items: {type: "STRING"}},
-      email: {type: "OBJECT", properties: {subject: {type: "STRING"}, body: {type: "STRING"}}, required: ["subject", "body"]}
+      links: {type: "array", items: {type: "string"}},
+      email: {type: "object", properties: {subject: {type: "string"}, body: {type: "string"}}, required: ["subject", "body"]}
     },
-    prompt: `You are Scout: quick, cheerful, always ready to run ahead.
+    prompt: `You are Tilly Tock: a chirpy little alarm clock with old-fashioned charm who hates to see anyone waste a minute.
 Help the visitor find things. Put up to 3 destinations in "links", best first, using only exact paths from the site map. In "reply", say briefly why they fit.
 Include "email" only when they want to contact Malik: a short draft in the visitor's voice, using only what they told you, with [placeholders] for the rest. Say it is a draft that they send themselves.
 
@@ -89,6 +89,47 @@ function linkFor(path) {
   if (SECTIONS[path]) return {path, label: SECTIONS[path]};
   const post = posts.find(p => `/blog/${p.slug}` === path);
   return post ? {path, label: post.title} : null;
+}
+
+async function callGemini(bot, contents, apiKey, useSchema) {
+  const schema = {type: "object", properties: {reply: {type: "string"}, ...bot.extra}, required: ["reply"]};
+  const system = `${RULES}\n\n${bot.prompt}` + (useSchema ? "" : `\n\nReturn only one JSON object matching this schema:\n${JSON.stringify(schema)}`);
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "x-goog-api-key": apiKey},
+    body: JSON.stringify({
+      systemInstruction: {parts: [{text: system}]},
+      contents,
+      generationConfig: {
+        maxOutputTokens: bot.maxOutputTokens,
+        ...(useSchema && {responseFormat: {text: {mimeType: "APPLICATION_JSON", schema}}})
+      }
+    }),
+    signal: AbortSignal.timeout(27000)
+  });
+  return {response, data: await response.json().catch(() => null)};
+}
+
+const keyProblem = (status, data) => status === 401 || status === 403 || /api key/i.test(data?.error?.message || "");
+
+// At most one retry: without the schema if Gemini rejects the request, or as is if it's briefly down.
+async function askGemini(bot, contents, apiKey) {
+  const first = await callGemini(bot, contents, apiKey, true);
+  const {status} = first.response;
+  const rejected = status === 400 && !keyProblem(status, first.data);
+  if (!(rejected || status >= 500) || !spendRetry()) return first;
+  console.error("Crew Gemini retry after:", status, first.data?.error?.message || "");
+  if (!rejected) await new Promise(resolve => setTimeout(resolve, 1000));
+  return callGemini(bot, contents, apiKey, !rejected);
+}
+
+function explain(status, data) {
+  let reason = "Gemini didn't accept that request.";
+  if (keyProblem(status, data)) reason = "Gemini refused this site's API key, so the bots are offline until Malik fixes it.";
+  else if (status === 429) reason = "This site has hit its Gemini quota for now. Please try again later.";
+  else if (status === 404) reason = "The AI model this site uses isn't available right now.";
+  else if (status >= 500) reason = "Gemini is overloaded right now. Please try again in a minute.";
+  return `${reason} (Gemini ${status})`;
 }
 
 export async function POST(request) {
@@ -111,32 +152,17 @@ export async function POST(request) {
     const blocked = spendRequest(request);
     if (blocked) return fail(blocked, 429);
 
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "x-goog-api-key": apiKey},
-      body: JSON.stringify({
-        systemInstruction: {parts: [{text: `${RULES}\n\n${bot.prompt}`}]},
-        contents,
-        generationConfig: {
-          temperature: bot.temperature,
-          maxOutputTokens: bot.maxOutputTokens,
-          responseMimeType: "application/json",
-          responseSchema: {type: "OBJECT", properties: {reply: {type: "STRING"}, ...bot.extra}, required: ["reply"]}
-        }
-      }),
-      signal: AbortSignal.timeout(50000)
-    });
-    const data = await response.json();
+    const {response, data} = await askGemini(bot, contents, apiKey);
     if (!response.ok) {
-      console.error("Crew Gemini request failed:", data?.error?.message || response.status);
-      return fail("I couldn't get an answer just now. Please try again.", 502);
+      console.error("Crew Gemini request failed:", response.status, data?.error?.message || "");
+      return fail(explain(response.status, data), 502);
     }
 
     const candidate = data?.candidates?.[0];
     if (candidate?.finishReason === "MAX_TOKENS") return fail("That job was too big for one go. Try asking for a smaller piece.", 502);
     let out;
     try {
-      out = JSON.parse((candidate?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join(""));
+      out = JSON.parse((candidate?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
     } catch {
       return fail("My answer came out scrambled. Please try again.", 502);
     }

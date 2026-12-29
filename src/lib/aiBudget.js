@@ -13,6 +13,13 @@ function dailyLimit() {
   return Number.isInteger(n) && n >= 0 ? n : 0; // unreadable limit: block
 }
 
+// Counts an extra Gemini call made for a request that was already allowed.
+export function spendRetry() {
+  if (state.total >= dailyLimit()) return false;
+  state.total++;
+  return true;
+}
+
 // Returns an error message when the request must be blocked, otherwise null.
 // Requests are counted before the call, so failures use budget too.
 export function spendRequest(request) {
