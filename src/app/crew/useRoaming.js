@@ -3,7 +3,7 @@ import {CREW} from "../../lib/crew";
 
 export const BOT_SIZE = 48;
 const NAV = 64;
-const PERCHES = ".card, .term, .pipeline-scene, .pc, .prose pre";
+const PERCHES = ".card, .term, .ops-card, .pc, .prose pre";
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // Moves the bots by writing transforms directly, so React doesn't re-render each frame.

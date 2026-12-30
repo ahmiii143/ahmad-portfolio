@@ -8,7 +8,6 @@
 .crew-bot[data-mode="walk"] .crew-leg{transform-origin:top;animation:crew-step .36s ease-in-out infinite alternate}
 .crew-bot[data-mode="walk"] .crew-leg-b{animation-direction:alternate-reverse}
 .crew-bot[data-mode="walk"] .crew-torso{animation:crew-bob .36s ease-in-out infinite alternate}
-.crew-bot[data-mode="walk"] .crew-tread{animation:crew-tread .4s linear infinite}
 .crew-hover{animation:crew-hover 2.2s ease-in-out infinite alternate}
 .crew-bot[data-mode="idle"] .crew-peek{animation:crew-peek 5s ease-in-out infinite}
 .crew-art .crew-hand{transform-box:view-box;transform-origin:32px 30px;animation:crew-hand 8s linear infinite}
@@ -17,7 +16,6 @@
 @keyframes crew-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes crew-step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
 @keyframes crew-bob{to{transform:translateY(-2px)}}
-@keyframes crew-tread{to{stroke-dashoffset:-5}}
 @keyframes crew-hover{to{transform:translateY(-3px)}}
 @keyframes crew-peek{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-9deg)}}
 @keyframes crew-hand{to{transform:rotate(360deg)}}
