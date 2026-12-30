@@ -66,11 +66,11 @@ function Panel({bot, chat, onSwitch, onSend, onGo, onClose, onHide}) {
   }
   return <section className="crew-panel" style={{"--bot": bot.color}} role="dialog" aria-label={`${bot.name}: ${bot.job}`} onKeyDown={e => e.key === "Escape" && onClose()}>
     <div className="crew-tabs">
-      {CREW.map(c => <button type="button" key={c.id} aria-pressed={c.id === bot.id} style={{"--bot": c.color}} onClick={() => onSwitch(c.id)}><BotArt bot={c} size={30}/>{c.name}</button>)}
+      {CREW.map(c => <button type="button" key={c.id} aria-pressed={c.id === bot.id} style={{"--bot": c.color}} onClick={() => onSwitch(c.id)}><BotArt bot={c} size={40} still/>{c.name}</button>)}
       <button type="button" className="crew-x" onClick={onClose} aria-label="Close">×</button>
     </div>
     <div className="crew-log" ref={log} aria-live="polite">
-      <div className="crew-intro"><BotArt bot={bot} size={64}/><div><h2>{bot.name}</h2><small>{bot.job}</small><p>{bot.intro}</p></div></div>
+      <div className="crew-intro"><BotArt bot={bot} size={104}/><div><h2>{bot.name}</h2><small>{bot.job}</small><p>{bot.intro}</p></div></div>
       {!messages.length && <div className="crew-examples">{bot.examples.map(x => <button type="button" key={x} onClick={() => onSend(x)}>{x}</button>)}</div>}
       {messages.map((m, i) => m.role === "user" ? <div className="crew-you" key={i}>{m.content}</div> : <Answer key={i} message={m} onGo={onGo}/>)}
       {busy && <p className="crew-busy">{bot.working}<i>…</i></p>}
@@ -104,13 +104,14 @@ export default function Crew() {
   // Idle chatter is canned text, so it never uses the AI budget.
   useEffect(() => {
     if (hidden || active) { setSay(null); return; }
-    let clear;
+    let fade, clear;
     const timer = setInterval(() => {
       const bot = CREW[Math.floor(Math.random() * CREW.length)];
-      setSay({id: bot.id, line: bot.lines[Math.floor(Math.random() * bot.lines.length)]});
-      clear = setTimeout(() => setSay(null), 3800);
+      setSay({id: bot.id, line: bot.lines[Math.floor(Math.random() * bot.lines.length)], on: true});
+      fade = setTimeout(() => setSay(s => s && {...s, on: false}), 3800);
+      clear = setTimeout(() => setSay(null), 4300); // after it has faded out
     }, 11000);
-    return () => { clearInterval(timer); clearTimeout(clear); };
+    return () => { clearInterval(timer); clearTimeout(fade); clearTimeout(clear); };
   }, [hidden, active]);
 
   function open(id) {
@@ -169,12 +170,12 @@ export default function Crew() {
         onPointerEnter={() => held.current.add(c.id)} onPointerLeave={() => { if (active !== c.id) held.current.delete(c.id); }}
         onFocus={() => held.current.add(c.id)} onBlur={() => { if (active !== c.id) held.current.delete(c.id); }}>
         <span className="crew-flip"><BotArt bot={c} size={BOT_SIZE}/></span>
-        <span className={"crew-say" + (say?.id === c.id ? " on" : "")} aria-hidden="true">
+        <span className={"crew-say" + (say?.id === c.id && say.on ? " on" : "")} aria-hidden="true">
           {say?.id === c.id ? say.line : <><b>{c.name}</b> {c.job}</>}
         </span>
       </button>)}
     </div>}
-    {!bot && <button type="button" className="crew-pill" onClick={() => { if (hidden) hide(false); open(recent); }}><BotArt bot={CREW[0]} size={26}/><span>Ask a bot</span></button>}
+    {!bot && <button type="button" className="crew-pill" onClick={() => { if (hidden) hide(false); open(recent); }}><BotArt bot={CREW[0]} size={32} still/><span>Ask a bot</span></button>}
     {bot && <Panel bot={bot} chat={chats[bot.id] || emptyChat} onSwitch={open} onSend={t => send(bot.id, t)} onGo={go} onClose={close} onHide={() => hide(true)}/>}
   </>;
 }

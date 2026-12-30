@@ -1,9 +1,11 @@
 import {useEffect, useRef} from "react";
 import {CREW} from "../../lib/crew";
 
-export const BOT_SIZE = 48;
+export const BOT_SIZE = 64;
 const NAV = 64;
 const PERCHES = ".card, .term, .ops-card, .pc, .prose pre";
+// Starts and ends at zero speed and zero acceleration.
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // Moves the bots by writing transforms directly, so React doesn't re-render each frame.
@@ -37,23 +39,30 @@ export default function useRoaming(enabled, heldRef) {
 
     CREW.forEach((c, i) => {
       const a = floor();
-      bots.current[c.id] = {x: a.left + (a.right - a.left) * (i + 0.5) / CREW.length, perch: null, mode: "idle", dir: 1, wait: rand(0.5, 3)};
+      bots.current[c.id] = {x: a.left + (a.right - a.left) * (i + 0.5) / CREW.length, perch: null, mode: "idle", v: 0, lean: 0, wait: rand(0.5, 3)};
     });
 
     const draw = (id, x, y) => {
       const node = nodes.current[id], b = bots.current[id];
       if (!node) return;
-      node.style.transform = `translate3d(${x.toFixed(1)}px,${(y - BOT_SIZE).toFixed(1)}px,0)`;
-      if (node.dataset.mode !== b.mode) node.dataset.mode = b.mode;
-      if (node.dataset.dir !== String(b.dir)) node.dataset.dir = b.dir;
+      node.style.transform = `translate3d(${x.toFixed(2)}px,${(y - BOT_SIZE).toFixed(2)}px,0)`;
+      const [body, ...legs] = b.parts?.[0]?.isConnected ? b.parts : b.parts = [node.querySelector(".crew-flip"), ...node.querySelectorAll(".crew-leg")];
+      const set = (el, value) => { if (el.style.transform !== value) el.style.transform = value; };
+      // Steps follow the distance covered, so feet slow down and stop along with the body.
+      const swing = Math.sin(b.stride || 0) * (b.gait || 0);
+      const rise = legs.length ? Math.abs(swing) * -1.5 : 0;
+      set(body, `translateY(${rise.toFixed(2)}px) rotate(${b.lean.toFixed(2)}deg)`);
+      legs.forEach((leg, i) => set(leg, `translateY(${Math.min(0, i ? swing * 6 : swing * -6).toFixed(1)}px)`));
       const side = x < 110 ? "left" : x > innerWidth - 170 ? "right" : "mid";
       if (node.dataset.side !== side) node.dataset.side = side;
     };
 
     const hop = (b, perch) => {
       const from = area(b.perch), to = area(perch);
-      const x = clamp(b.x + rand(-260, 260), to);
-      Object.assign(b, {mode: "hop", t: 0, fromX: b.x, fromY: from.y, toX: x, perch, dir: x < b.x ? -1 : 1});
+      const fromY = Math.max(0, Math.min(innerHeight + BOT_SIZE, from.y));
+      const toX = clamp(b.x + rand(-260, 260), to);
+      const distance = Math.hypot(toX - b.x, to.y - fromY);
+      Object.assign(b, {mode: "hop", t: 0, fromX: b.x, fromY, toX, perch, lasts: 1.3 + Math.min(distance, 900) / 600, lift: 26 + Math.min(distance, 600) * 0.06});
     };
 
     const decide = (b, c) => {
@@ -67,9 +76,8 @@ export default function useRoaming(enabled, heldRef) {
       }
       if (chance < 0.8) {
         const a = area(b.perch);
-        b.goal = clamp(b.x + rand(-320, 320), a);
+        b.goal = clamp(b.x + rand(-6, 6) * c.speed, a); // up to 6 seconds of walking
         b.mode = "walk";
-        b.dir = b.goal < b.x ? -1 : 1;
       } else {
         b.mode = "idle";
         b.wait = rand(1.5, 5);
@@ -79,36 +87,50 @@ export default function useRoaming(enabled, heldRef) {
     const step = now => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      for (const c of CREW) {
+      // Every position is worked out before anything is drawn, so the browser lays out once per frame.
+      const frames = CREW.map(c => {
         const b = bots.current[c.id];
-        if (b.mode === "hop") {
-          b.t = Math.min(1, b.t + dt / 0.75);
-          const y = area(b.perch).y;
-          b.x = b.fromX + (b.toX - b.fromX) * b.t;
-          draw(c.id, b.x, b.fromY + (y - b.fromY) * b.t - Math.sin(Math.PI * b.t) * 70);
-          if (b.t === 1) { b.mode = "idle"; b.wait = rand(0.6, 2); }
-          continue;
-        }
-        if (b.perch && !usable(b.perch)) { hop(b, null); continue; }
+        const before = b.x;
+        let y;
+        if (b.mode !== "hop" && b.perch && !usable(b.perch)) hop(b, null);
         const a = area(b.perch);
-        if (heldRef.current.has(c.id)) {
-          b.mode = "idle";
-          b.wait = 1;
-        } else if (b.mode === "walk") {
-          b.goal = clamp(b.goal, a);
-          const move = c.speed * dt;
-          if (Math.abs(b.goal - b.x) <= move) { b.x = b.goal; b.mode = "idle"; b.wait = rand(1, 4); }
-          else b.x += Math.sign(b.goal - b.x) * move;
-        } else if ((b.wait -= dt) <= 0) decide(b, c);
-        b.x = clamp(b.x, a);
-        draw(c.id, b.x, a.y);
-      }
+        if (b.mode === "hop") {
+          b.t = Math.min(1, b.t + dt / b.lasts);
+          const p = ease(b.t);
+          b.x = b.fromX + (b.toX - b.fromX) * p;
+          y = b.fromY + (a.y - b.fromY) * p - Math.sin(Math.PI * p) * b.lift;
+          b.v = 0;
+          b.gait = 0;
+          if (b.t === 1) { b.mode = "idle"; b.wait = rand(0.8, 2.5); }
+        } else {
+          const held = heldRef.current.has(c.id);
+          let want = 0;
+          if (held) {
+            b.mode = "idle";
+            b.wait = 1;
+          } else if (b.mode === "walk") {
+            b.goal = clamp(b.goal, a);
+            const left = b.goal - b.x;
+            want = Math.sign(left) * Math.min(c.speed, Math.abs(left) * 1.4);
+            if (Math.abs(left) < 1) { b.mode = "idle"; b.wait = rand(1, 4); }
+          } else if ((b.wait -= dt) <= 0) decide(b, c);
+          b.v += (want - b.v) * (1 - Math.exp(-dt * 3.5));
+          if (b.mode !== "hop") b.x = clamp(b.x + b.v * dt, a);
+          b.gait = Math.min(1, Math.abs(b.v) / c.speed);
+          b.stride = (b.stride || 0) + Math.abs(b.v) * dt * 0.28;
+          y = a.y;
+        }
+        const pace = dt ? (b.x - before) / dt : 0;
+        b.lean += (Math.max(-7, Math.min(7, pace * 0.07)) - b.lean) * (1 - Math.exp(-dt * 5));
+        return [c.id, b.x, y];
+      });
+      for (const [id, x, y] of frames) draw(id, x, y);
       frame = requestAnimationFrame(step);
     };
 
     const lineUp = () => CREW.forEach((c, i) => {
       const a = floor(), b = bots.current[c.id];
-      Object.assign(b, {mode: "idle", perch: null, x: a.left + (a.right - a.left) * (i + 0.5) / CREW.length});
+      Object.assign(b, {mode: "idle", perch: null, v: 0, gait: 0, lean: 0, x: a.left + (a.right - a.left) * (i + 0.5) / CREW.length});
       draw(c.id, b.x, a.y);
     });
     const start = () => {
